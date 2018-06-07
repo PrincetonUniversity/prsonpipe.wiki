@@ -32,128 +32,127 @@ standard ones that should only be used for the following:
 
 ## Script Template
 Here's a template of how each script is organized.
-
-    #!/usr/bin/env bash
-	# script name
-	# 
-	# date created: author
-	# dates of major changes: author
-	#
-	# description of what script does
-	#
-	# guiding line for 1-line character limits:
-	################################## 80 characters ###############################--- 90 ---
-	# Packages used: 
-	#    list of all packages used in this script
-	#
-	# Files sourced:
-	#    list of all files sourced in this script, often globals.par and funcs
-	#
-	# Flags:
-	#    list of flags used in this script, with their arguments. [] means optional(see wiki)
-	#    -flag 		: description of flag
-	#    [-flag] 		: description of optional flag
-	#
-	# Arguments:
-	#    list of all non-flag arguments accepted by this script ([] means optional)
-	#    arg		: description
-	#
-	################################################################################----------
-	# 
-	# sbatch variables (if applicable):
-	# SBATCH -J script_name-%j
-
-	# stop immediately when an error occurs
-	set -e 
-    echo "on host: $(hostname) "
-        
-    function help_func () {
-    cat << END
-      convert_check [-lh]
-      Description:
-      ------------
-        <<write description (from header) here>>
-      Usage:
-      ------
-        [-h | --help | -help]
-          Display this help
-        [-l <filename>]
-          Override the default log file location with a different filename (full path).
-          Default: ${PROJECT_DIR}/auxil/archive/LOG_convert.txt
-        [-d <job ID>]
-          sbatch dependency for convert_data jobs
-    END
-    }
-    # First, check for help flag (multi-character flags not supported by getopts)
-    if [[ $@ =~ --help|-help ]]; then help_func; exit; fi
+```bash
+#!/usr/bin/env bash
+# script name
+# 
+# date created: author
+# dates of major changes: author
+#
+# description of what script does
+#
+# guiding line for 1-line character limits:
+################################## 80 characters ###############################--- 90 ---
+# Packages used: 
+#list of all packages used in this script
+#
+# Files sourced:
+#    list of all files sourced in this script, often globals.par and funcs
+#
+# Flags:
+#    list of flags used in this script, with their arguments. [] means optional(see wiki)
+#    -flag 		: description of flag
+#    [-flag] 		: description of optional flag
+#
+# Arguments:
+#    list of all non-flag arguments accepted by this script ([] means optional)
+#    arg		: description
+#
+################################################################################----------
+# 
+# sbatch variables (if applicable):
+# SBATCH -J script_name-%j
+# stop immediately when an error occurs
+set -e 
+echo "on host: $(hostname) "
+       
+function help_func () {
+cat << END
+  convert_check [-lh]
+  Description:
+  ------------
+  <<write description (from header) here>>
+  Usage:
+  ------
+  [-h | --help | -help]
+      Display this help
+  [-l <filename>]
+      Override the default log file location with a different filename (full path).
+      Default: ${PROJECT_DIR}/auxil/archive/LOG_convert.txt
+  [-d <job ID>]
+      sbatch dependency for convert_data jobs
+END
+}
+# First, check for help flag (multi-character flags not supported by getopts)
+if [[ $@ =~ --help|-help ]]; then help_func; exit; fi
     
-    ######################### SET UP & PARSE ARGUMENTS #############################
-    #Get the name of the directory this script is in, to create full path to globals.par
-    #script_dir="$( cd "$(dirname "$0")" ; pwd -P )"
-    script_dir="$(dirname -- "$(pwd)")"
-    #Assuming the scripts dir is somewhere in the full path, this finds globals.par
-    source "${script_dir%scripts/*}/scripts/globals.par"
-    #Load/source other files here
-    SUBID_LIST=${PROJECT_DIR}/auxil/archive/subid_list.txt
+######################### SET UP & PARSE ARGUMENTS #############################    
+# Get the name of the directory this script is in, to create full path to globals.par
+script_dir="$(dirname -- "$(pwd)")"
+#Assuming the scripts dir is somewhere in the full path, this finds globals.par
+source "${script_dir%scripts/*}/scripts/globals.par"
+#Load/source other files here, for example:
+SUBID_LIST="${PROJECT_DIR}/auxil/archive/subid_list.txt"
     
-    #logfile variables (flag can overwrite filename initialized here)
-    label="[SCRIPT]"
-    logfile=${PROJECT_DIR}/<<path/to/LOG.txt>>
+#logfile variables (flag can overwrite filename initialized here)
+label="[SCRIPT]"
+logfile="${PROJECT_DIR}/<<path/to/LOG.txt>>"
     
-    #Parse flags other than help
-    while getopts ":l:d:h" opt; do
-      case $opt in
-        l)
-          logfile=$OPTARG
-          if [ ! -d $(dirname $logfile) ]; then
-            echo "$label ERROR: $logfile directory does not exist."
-            exit 1
-          fi
-          touch $logfile
-          echo "$label Using logfile: $logfile instead of default" | tee -a $logfile
-          ;;
-        d)
-          init_dependency=$OPTARG
-          #check if this is a number
-          digit_re='^[0-9]+$'
-          if ! [[ $init_dependency =~ $digit_re ]]; then
-            echo "$label dependency job number $init_dependency is not a number."
-            exit 1
-          fi
-          echo "$label Using initial dependency $init_dependency" | tee -a $logfile
-          ;;
-        h)
-          help_func
-          exit
-          ;;
-        \?)
-          echo "$label ERROR: unknown flag specified: ${opt}. Use --help for help."
-          exit 1
-          ;;
-        : ) #Catch options without arguments
-          echo "$label ERROR: $OPTARG requires an argument. Use --help for help."
-          exit 1
-        esac
-    done
-    #remove used input args
-    shift $((OPTIND -1))
-    #check if there are remaining arguments, that have not yet been processed
-    if [[ ! -z $@ ]]; then
-      echo "$label ERROR: unused argument(s) ${@}. Use --help for help"
+#Parse flags other than help
+while getopts ":l:d:h" opt; do
+  case ${opt} in
+    l)
+      logfile=${OPTARG}
+      if [ ! -d $(dirname ${logfile}) ]; then
+        echo "${label} ERROR: ${logfile} directory does not exist."
+        exit 1
+      fi
+      touch "${logfile}"
+      echo "${label} Using logfile: ${logfile} instead of default" | tee -a "${logfile}"
+      ;;
+    d)
+      init_dependency=${OPTARG}
+      #check if this is a number
+      digit_re='^[0-9]+$'
+      if ! [[ ${init_dependency} =~ ${digit_re} ]]; then
+        echo "${label} dependency job number ${init_dependency} is not a number."
+        exit 1
+      fi
+      echo "${label} Using initial dependency ${init_dependency}" | tee -a "${logfile}"
+      ;;
+    h)
+      help_func
+      exit
+      ;;
+    \?)
+      echo "${label} ERROR: unknown flag specified: ${opt}. Use --help for help."
       exit 1
-    fi
-     
-	# get subject IDs
-        # call the function get_subs from funcs
-	get_subs ${input_dir} ${output_dir} "${inputted_subs[@]}" 
-	run_subs=( "${SUBS[@]}") # subjects to run through script
+      ;;
+    : ) #Catch options without arguments
+      echo "${label} ERROR: ${OPTARG} requires an argument. Use --help for help."
+      exit 1
+    esac
+done
+#remove used input args
+shift $((OPTIND -1))
+#check if there are remaining arguments, that have not yet been processed
+if [[ ! -z $@ ]]; then
+  echo "${label} ERROR: unused argument(s) ${@}. Use --help for help"
+  exit 1
+fi
+    
+# get subject IDs
+# call the function get_subs from funcs
+get_subs "${input_dir}" "${output_dir}" "${inputted_subs[@]}" 
+run_subs=( "${SUBS[@]}") # subjects to run through script
 
-    ############################## MAIN BODY OF SCRIPT ################################
-	echo "${label} $(date) beginning analysis" | tee -a ${logfile}
+############################## MAIN BODY OF SCRIPT ################################
+echo "${label} $(date) beginning analysis" | tee -a "${logfile}"
 
 
-	# Write Done. to show end of script
-	echo "${label} Done. $(date)" | tee -a ${logfile}
+# Write Done. to show end of script
+echo "${label} Done. $(date)" | tee -a ${logfile}
+```
 
 ### Header
 
@@ -186,5 +185,5 @@ flags and arguments and their descriptions
 do all the setup you need here
 - delimiter line
 
-After this, do whatever you need and end it with `echo "${label} DONE` (you can
+After this, do whatever you need and end it with `echo "${label} DONE."` (you can
 put more in this echo statement, like date and time, but it has to start this way)
