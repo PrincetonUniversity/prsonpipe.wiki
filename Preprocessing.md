@@ -2,7 +2,8 @@
 
 ### Available options
 We use multiple software packages for preprocessing. This includes:
- - SPM12W: a wrapper around SPM12 developed by Dylan Wagner and colleagues
+ - [SPM12W](https://github.com/wagner-lab/spm12w): a wrapper around SPM12 developed 
+ by Dylan Wagner and colleagues
  - DARTEL: SPM12 scripts optimized for paralellization on the cluster, which use
  the DARTEL toolbox for coregistration (to avoid confusion with SPM12W, we refer to
  all the accompanying SPM12 code as DARTEL as well)
