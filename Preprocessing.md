@@ -76,9 +76,9 @@ relies on (`sbatch_prep_` scripts that are submitted to the cluster's scheduler,
  for preprocessing steps, followed by uppercase letters that denote the software
  that step ran in (<b>D</b>artel, <b>S</b>PM12W, or <b>F</b>SL). 
  The preprocessing steps are: a = slice timing, r = motion correction
- (realignment), u = unwarp, w = normalization, s = smoothing.  This organization
- allows you to run different preprocessing pipelines on the same raw data without
- losing track of which one is which. 
+ (realignment), u = unwarp, w = normalization, s = smoothing, f = bandpass filter.
+ This organization allows you to run different preprocessing pipelines on the same 
+ raw data without losing track of which one is which. 
  
  If the preprocessing finished without errors, the files starting with `epi_` in 
  each subject's `prep/TSK/<prep code>` subdirectory are the fully preprocessed epis. 
