@@ -13,9 +13,7 @@ We use multiple software packages for preprocessing. This includes:
  
  Generally, it's recommended to switch between different softwares as little as 
  possible, since that will get you the most optimized performance. You should only
- combine different packages if you have good reason to do so. If you have no
- reason to prefer one over the other, I recommend using DARTEL for everything
- since it's really fast on the cluster and its normalization is nice.
+ combine different packages if you have good reason to do so.
  
 Currently, the pipeline has the following options for preprocessing you data:
 
@@ -70,13 +68,13 @@ relies on (`sbatch_prep_` scripts that are submitted to the cluster's scheduler,
  jobs, or `sacct` for recently completed jobs. The jobs will log their progress in
  the `output` directory. If a job fails, you can look at the record here to see what
  happened. The file will be marked with the job's ID number, so you should be able
- to view it easily by typing `less output/*<jobID>.out`, where <jobID> is the ID number.
+ to view it easily by typing `less output/*<jobID>.out`, where \<jobID\> is the ID number.
  
  Once the preprocessing jobs finish, you can find your output in `prep/TSK/<prep code>`.
- The <prep code> here stands for a string that describes the basic preprocessing 
+ The \<prep code\> here stands for a string that describes the basic preprocessing 
  pipeline. It has lowercase letters that correspond mostly to the prefixes SPM uses
  for preprocessing steps, followed by uppercase letters that denote the software
- that step ran in (__D__ artel, __S__ PM12W, or __F__ SL). 
+ that step ran in (<b>D</b>artel, <b>S</b>PM12W, or <b>F</b>SL). 
  The preprocessing steps are: a = slice timing, r = motion correction
  (realignment), u = unwarp, w = normalization, s = smoothing.  This organization
  allows you to run different preprocessing pipelines on the same raw data without
