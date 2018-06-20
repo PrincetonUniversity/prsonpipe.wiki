@@ -127,3 +127,5 @@ is no longer used. Instead, the information you provided is read from the files 
 by `init_project` (e.g. `globals.par`). If you made a mistake in `study_info.par`,
 you can re-initialize your project with the corrected `study_info.par` by running
 `bash init_project overwrite`
+
+You can now move on to the next step: [[importing your data|Importing-data]]
