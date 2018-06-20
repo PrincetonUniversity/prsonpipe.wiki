@@ -87,10 +87,12 @@ END
 if [[ $@ =~ --help|-help ]]; then help_func; exit; fi
     
 ######################### SET UP & PARSE ARGUMENTS #############################    
-# Get the name of the directory this script is in, to create full path to globals.par
-script_dir="$(dirname -- "$(pwd)")"
-#Assuming the scripts dir is somewhere in the full path, this finds globals.par
-source "${script_dir%scripts/*}/scripts/globals.par"
+# Get the name of the directory this script is in to get full path to globals.par
+d="$(dirname -- "$(pwd)")"
+# source globals.par
+source "${d%scripts*}/scripts/globals.par"
+# source functions
+source "${SCRIPT_DIR_UTIL}/funcs"
 #Load/source other files here, for example:
 SUBID_LIST="${PROJECT_DIR}/auxil/archive/subid_list.txt"
     
