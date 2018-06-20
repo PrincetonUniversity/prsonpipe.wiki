@@ -21,44 +21,71 @@ are using. On spock, this should be `/jukebox/tamir` and on della it's `/tigress
 On each cluster, these directories have a pkg subdirectory with packages the DAMN
 pipeline depends on.
 
-##### 2. Run order
+##### 2. Raw data parameters
 
 After completing all the variables, you'll see two commented out blocks saying:
 "DON'T TOUCH THIS". To be clear, you shouldn't touch those commented out blocks.
-Instead, you'll just edit the part below the comment that says "ENTER RUN ORDER".
-Here, you'll enter the order in which you typically collected your scans. You can
-edit the order for specific subjects later. In the run order, your scans should 
-adhere to these naming conventions so the pipeline can recognize them:
+Instead, you'll just edit the part below the <<START_RO>> block.
 
-- `ERROR_RUN` is used for each run you do not want to import 
-(like your localizer, or a scan that was aborted midway through). 
-The localizer actually comes out as three runs, so add ERROR_RUN three times for that one.
-- Your anatomical will simply be named `anat`
-- Your epi's should be named `epi_<taskname>_r<runnumber>` (e.g. epi_TSK_r01). 
-Note that the run number should always be 2 digits.
-- Spin echo's are named in the format `<taskname>_SE_<direction>` (e.g. TSK_SE_AP and TSK_SE_PA). 
-  * For spin echo's applicable to multiple tasks use `ALL_SE_AP` and `ALL_SE_PA`. 
-  A task specific SE takes precedence over a general one.
+This portion of `study_info.par` is a list of all the scans you collected. 
+For each scan, it has several parameters for you to fill out that allow the pipeline
+to find and recognize each of your scans in the dicom format that comes off the scanner.
+
+The parameters should be provided as nested json objects (comments will be stripped).
+The pipeline currently supports epis, anatomicals, and spin echos. These parameters
+will be used to find the corresponding raw dicoms based on the header data provided
+by the scanner. It also drops incomplete scans, and makes sure all the expected
+data is in place. It's therefore important to fill this part out accurately.
+
+The json structure allows you to put in multiple sets of parameters. The first is 
+named "default". If you ran subjects with different parameters (e.g. you skipped
+or aborted a scan), you can make another key after the closing brace of "default".
+You can name this key according to the subjects it applies to. When these subjects'
+data are converted, the script will only read in the parameters specified under 
+that key. You can specify as many sets of parameters as you need.
+
+__How to put in parameters__:
+Put in parameters for each of your scans in the object under the "default" key
+(and/or a custom key if you need it).
+
+_For epis:_
+- use the 3 letter task name as the key (e.g. "TSK" or "RST")
+- provide the following parameters:
+  * type : type of scan. Should always be "task" for an epi (even if it's resting state)
+  * protocol_name : (partial) protocol name used on the scanner. This will be used to
+                    find which dicoms belong to this task. It will check all the names
+                    in your scanner protocol and see if they contain the string provided.
+                    It's ok to just put part of the name, just ake sure to provide 
+                    enough of the protocol name to make it unique to this task.
+  * nruns : number of runs (i.e. number of scans for this task)
+  * ntrs : number of TRs per run (i.e. number of volumes)
+  * useMoCo : do you want to use the scanner's online motion corrected scans, if available?
+- make sure you have a closing } and a , after your parameters
+- add each task with a separate key
+
+_For spin echos:_
+- use "TSK_SE" or "ALL_SE" as the key. Replace TSK with the task that these spin
+echos go with (e.g. "RST_SE"). If you use keyword ALL_SE, the spin echos will be used
+for every task that doesn't have specific spin echos. This way, you can specify
+multiple spin echos if you have different tasks with different scanner protocols.
+- provide the following parameters:
+  * type : Should always be "fieldmap" for spin echos
+  * protocol_name : Should be an object with two keys: "AP" and "PA". These should
+  have different (partial) protocol names.
+  * useMoCo: use scanner's motion corrected version, if available?
+- make sure you have a closing }, after your parameters
   
-For epi's, you should add the number of TRs after the name, separated by a space.
-This is optional, but recommended, since it helps make sure the correct scan is converted.
+_For anatomical:_
+- use "anat" as the key. 
+- provide the following parameters:
+  * type : Should always be "anat"
+  * protocol_name : (part of) the protocol name used on the scanner. Make sure it's
+  unique to the anatomical
+  * useMoCo : use scanner's motion corrected version, if available?
+  * modality : type of anatomical scan (e.g. "T1w", "PD") 
+  [See BIDS spec (pg. 20)](http://bids.neuroimaging.io/bids_spec.pdf) for available options.
+- make sure you have a closing }, after your parameters
 
-Example:
-
-ERROR_RUN  
-ERROR_RUN  
-ERROR_RUN  
-epi_ABC_r01 130  
-epi_TSK_r01 260  
-epi_TSK_r02 260  
-epi_XYZ_r01 109  
-epi_XYZ_r02 109  
-epi_XYZ_r03 109  
-ALL_SE_AP 3  
-ALL_SE_PA 3  
-ABC_SE_AP 3  
-ABC_SE_PA 3  
-anat  
 
 ##### 3. Study description
 After putting in your run order, you'll see a study description section.
@@ -83,7 +110,20 @@ file at the start, so I only have to edit the variables that are different betwe
 
 Once you have filled out study_info.par, you can initialize your project. It's
 helpful to complete prep.par before doing this as well, but it's not required.
-Initializing your project will create global variables for you in `globals.par`
-(these are used by pretty much every single script), set up subdirectories in 
-raw and prep for each task's data, and some other helpful things. 
-Just `cd` into the `scripts` directory, and type `bash init_project`
+
+Initializing your project will use the information provided in `study_info.par`
+to create global variables for you in `globals.par`
+(these are used by pretty much every single script), copy your raw data parameters
+to `scripts/import_data/par_import.json` and make sure you provided valid json,
+set up subdirectories in raw and prep for each task's data, and some other helpful things. 
+
+To initialize you project, `cd` into the `scripts` directory, and type `bash init_project`
+
+If you get a warning about invalid json, you should fix it inside the generated
+`scripts/import_data/par_import.json` file, as instructed by the warning message. 
+
+After initializing you project, `study_info.par`
+is no longer used. Instead, the information you provided is read from the files created
+by `init_project` (e.g. `globals.par`). If you made a mistake in `study_info.par`,
+you can re-initialize your project with the corrected `study_info.par` by running
+`bash init_project overwrite`
