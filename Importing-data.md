@@ -1,5 +1,3 @@
-## Importing data
-
 Importing your data will get the raw data in dicom format (as it comes off the scanner)
 that's stored on the lab volume and convert it to .nii format with 
 [BIDS](http://bids.neuroimaging.io/) compliant naming. 

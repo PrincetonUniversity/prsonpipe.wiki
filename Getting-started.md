@@ -1,5 +1,3 @@
-## Getting Started
-
 ### Do you have:
 1. a PNI account?
 2. a basic knowledge of Bash?

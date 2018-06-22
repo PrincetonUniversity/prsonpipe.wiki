@@ -1,5 +1,3 @@
-## Setting up your project
-
 Once you have your study directory set up, you need to add your study's parameters.
 You'll start with general study parameters in `auxil/study_info.par`
 

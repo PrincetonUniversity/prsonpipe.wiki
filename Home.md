@@ -1,7 +1,3 @@
-Welcome to Data Analysis Modules for Neuroimaging (DAMN):  
-[Princeton Social Neuroscience Lab](psnlab.princeton.edu)'s fMRI analysis pipeline.
-=========================================== 
-
 # Overview
 
 This pipeline is meant to help run your analyses smoothly on the clusters, even 
