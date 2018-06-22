@@ -1,6 +1,4 @@
-## Preprocessing
-
-### Available options
+## Available options
 We use multiple software packages for preprocessing. This includes:
  - [SPM12W](https://github.com/wagner-lab/spm12w): a wrapper around SPM12 developed 
  by Dylan Wagner and colleagues
@@ -15,7 +13,7 @@ We use multiple software packages for preprocessing. This includes:
  possible, since that will get you the most optimized performance. You should only
  combine different packages if you have good reason to do so.
  
-Currently, the pipeline has the following options for preprocessing you data:
+Currently, the pipeline has the following options for preprocessing your data:
 
 - Slice timing
   * SPM12W
@@ -37,7 +35,7 @@ Currently, the pipeline has the following options for preprocessing you data:
 - High pass filtering
   * FSL
   
-### Preprocessing your data
+## How to preprocess your data
 All scripts you need for preprocessing are in the `scripts/preprocess` directory.
 Here, you will find parameter files (ending in `.par`), the script you'll run to
 take care of preprocessing for you `run_prep` and all the scripts and files it
@@ -63,26 +61,43 @@ relies on (`sbatch_prep_` scripts that are submitted to the cluster's scheduler,
  to `run_prep` like so: `bash run_prep -t TSK`. There are a few more options available
  to control the behavior of `run_prep`. Type `bash run_prep -h` to see all options.
  
- When you run `run_prep`, it'll launch a bunch of jobs to preprocess all your data.
- You can check on these jobs using `squeue -u $USER` for currently queued or running
- jobs, or `sacct` for recently completed jobs. The jobs will log their progress in
- the `output` directory. If a job fails, you can look at the record here to see what
- happened. The file will be marked with the job's ID number, so you should be able
- to view it easily by typing `less output/*<jobID>.out`, where \<jobID\> is the ID number.
+When you run `run_prep`, it'll find out which consecutive steps are set to the same
+software package. It'll then create a parameter file for this software packages, 
+based on the settings you provided in the `prep.par` or `prep_TSK.par` file. These 
+parameter files are named `p_<software>_<TSK><step prefixes>_<yymmdd-time>.m`. Each
+p file is passed to the corresponding `sbatch_prep_<software>` script in an sbatch
+job. Depending on the softwares you selected, you will either have separate jobs
+for each subject, so they run in parallel, or you will have one job 
+(if you're using DARTEL) that runs all subjects together and takes care of 
+parallelization and optimization within the script. 
+
+You can check on the submitted preprocessing jobs using `squeue -u $USER` for 
+currently queued or running jobs, or `sacct` for recently completed jobs. 
+The jobs will log their progress in the `output` directory. 
+If a job fails, you can look at the record here to see what happened. 
+The file will be marked with the job's ID number, so you should be able
+to view it easily by typing `less output/*<jobID>.out`, where \<jobID\> is the ID number.
  
  Once the preprocessing jobs finish, you can find your output in `prep/TSK/<prep code>`.
  The \<prep code\> here stands for a string that describes the basic preprocessing 
  pipeline. It has lowercase letters that correspond mostly to the prefixes SPM uses
  for preprocessing steps, followed by uppercase letters that denote the software
- that step ran in (<b>D</b>artel, <b>S</b>PM12W, or <b>F</b>SL). 
+ that step ran in (<b>D</b>artel, <b>S</b>PM12W, <b>F</b>SL, or <b>N</b>one). 
  The preprocessing steps are: a = slice timing, r = motion correction
  (realignment), u = unwarp, w = normalization, s = smoothing, f = bandpass filter.
  This organization allows you to run different preprocessing pipelines on the same 
  raw data without losing track of which one is which. 
  
+ This directory will contain subdirectories for each subject, as well as log files
+ (starting with LOG) and a copy of the par file you used to submit the preprocessing jobs
+ so you can quickly look up what happened during preprocessing later on. 
+ For steps run individually for each subject, there will be another LOG file in 
+ the subject's subdirectory.
+ 
  If the preprocessing finished without errors, the files starting with `epi_` in 
  each subject's `prep/TSK/<prep code>` subdirectory are the fully preprocessed epis. 
  The files with prefixes are intermediate files that you can take a look at if 
  the preprocessed data looks off and you're trying to see where it went wrong.
+ For analyses, you should just use the `epi_` files without any prefixes.
  
  

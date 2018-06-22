@@ -4,7 +4,8 @@ Importing your data will get the raw data in dicom format (as it comes off the s
 that's stored on the lab volume and convert it to .nii format with 
 [BIDS](http://bids.neuroimaging.io/) compliant naming. 
 These BIDS niftis are then renamed to the pipeline's naming conventions 
-and copied into the `raw` directory.
+and copied into the `raw` directory. When it's done, the subdirectory for each task
+in `raw/` will contain a directory with the raw data for each subject.
 
 First, `cd` to the `scripts/import_data` directory. For this step, it's vital that
 the parameters in the `par_import.json` file are all correct. These were copied
@@ -28,13 +29,8 @@ on the cluster, a lot of subjects will run at the same time.
 
 At the end of the script's output on the command line, you will see a line like this:
 `Submitted batch job 11111111`
-
 That job waits for all the import jobs to finish successfully and writes DONE to the 
 log file. This job number is useful information if you want to get started on the 
-preprocessing without waiting for importing to finish. You can pass in the job number
-given here as a dependency to the script you run for preprocessing using the flag
-`-d <jobID>`. This will cause the preprocessing jobs to wait for the import jobs
-to finish successfully. If one of the import jobs crashes, the preprocessing jobs
-will be cancelled. 
+preprocessing without waiting for importing to finish. 
 
 Find instructions for the next step, [[preprocessing, here|Preprocessing]]
