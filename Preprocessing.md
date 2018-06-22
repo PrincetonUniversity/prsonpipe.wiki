@@ -64,7 +64,7 @@ relies on (`sbatch_prep_` scripts that are submitted to the cluster's scheduler,
 When you run `run_prep`, it'll find out which consecutive steps are set to the same
 software package. It'll then create a parameter file for this software packages, 
 based on the settings you provided in the `prep.par` or `prep_TSK.par` file. These 
-parameter files are named `p_<software>_<TSK><step prefixes>_<yymmdd-time>.m`. Each
+parameter files are named `p_<software>_<TSK><step prefixes>_<yymmddxtime>.m`. Each
 p file is passed to the corresponding `sbatch_prep_<software>` script in an sbatch
 job. Depending on the softwares you selected, you will either have separate jobs
 for each subject, so they run in parallel, or you will have one job 
