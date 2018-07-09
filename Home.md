@@ -55,6 +55,7 @@ and looks like this:
 ```
 
 # Pipeline basics & terminology
+## Basic structure
 Scripts for each step (importing data, preprocessing, analysis) are split up into
 a run_ script that calls one or multiple sbatch_ scripts. These rely on a parameter
 file, which is either a bash script with the .par extension, a matlab script that starts
@@ -65,20 +66,29 @@ can check what's running by typing `squeue -u $USER` and you can check what rece
 finished (or failed) with `sacct`. If a job fails, the cluster should automatically
 send you an email as well.
 
+## Logging
 You can look at the logs from all jobs in the `output/` directory. These logs will
 always end in the job ID number, followed by .out. You can therefore easily access
-them if you have the jobID: `output/*<jobID>.out`. Each script will typically also
-maintain one or more log files in its output directory. These always start with LOG.
+them if you have the jobID: `output/*<jobID>.out`. If you don't have the job ID,
+you can find them based on the job name (e.g. FSL_topup). Subject specific jobs
+usually contain the subject ID in the name as well.
 
+Each script will typically also maintain one or more log files in its output directory. 
+These always start with LOG.
+
+## Tasks
 Data (and processing) is organized by tasks (i.e. data collected during a specific task, or resting state).
 Within the pipeline, task names consist of 3 all caps letters. For example, if you
 collected data on a sharing task and a resting state scan, you would have two tasks.
 To easily remember which one is which you can name them SHA and RST. These names
 will then be used to keep the data from these two tasks separate from one another.
+*In the documentation, the task name TSK is often used as an example.*
 
+## Subjects
 Each subject should be named with a 3 digit number. Within the pipeline, a subjectID
 looks like this: s000, where the zeros are replaced with the subject number.
 
+## Naming subjects on the scanner during data collection
 When you collect data on the scanner, you should already have the subject number
 in the filename. It's important that the subject name you put into the scanner ends
 in _\<subject number\>. The naming convention typically used is 
