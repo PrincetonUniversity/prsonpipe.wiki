@@ -4,4 +4,5 @@
 ## [[Importing data]]
 ## [[Preprocessing]]
 ## [[Subject level glm]]
+## [[Group level glm]]
 ## [[For devs: bash script structure and style guidelines|DEV-bash-script-anatomy-and-style]]
