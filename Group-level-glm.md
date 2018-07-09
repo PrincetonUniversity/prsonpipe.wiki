@@ -39,7 +39,10 @@ The subject level glm script generates this file for you.
 You can copy the `contrast_list.txt` file from any subject's
 subject level glm directory (make sure to label it with the task name if you 
 have multiple tasks) to the scripts/group_level/glm directory and put that file's
-name in the tfce.par file as the contrast_list.
+name in the tfce.par file as the contrast_list. Comment out or delete the lines
+with contrasts that you don't need second level analyses for. This is important,
+since it can save you hundreds of launched jobs (at 10,000 permutations, 200 jobs
+are launched for each contrast).
 
 If you're running a two sample test, you also need to provide a mapping of subjects
 to condition (you can skip over this if you're only doing a one sample test). 
