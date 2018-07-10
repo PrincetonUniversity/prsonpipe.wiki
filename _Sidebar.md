@@ -5,4 +5,5 @@
 ## [[Preprocessing]]
 ## [[Subject level glm]]
 ## [[Group level glm]]
+## [[ROI analyses]]
 ## [[For devs: bash script structure and style guidelines|DEV-bash-script-anatomy-and-style]]
