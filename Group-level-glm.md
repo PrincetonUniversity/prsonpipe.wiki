@@ -65,7 +65,7 @@ You can create a file like this in `scripts/group_level/glm` and put its name as
 the group_list variable in the tfce.par file.
 
 Once you have these files set up, you can run the analysis with 
-`bash run_tfce_FSL -p tfce_TSK.m`.
+`bash run_tfce_FSL -p tfce_TSK.par`.
 FSL handles the parallelization of this analysis on its own, so this will launch 
 a ton of jobs (depending on how many permutations you specified in your tfce.par file).
 Be careful if you're running multiple TFCE analyses at once, since you might hit
